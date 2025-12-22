@@ -5,12 +5,12 @@ import jakarta.servlet.http.HttpSession;
 public class LoginService {
 
   private static final String SESSION_USER_KEY = "user";
-  private static final String SESSION_PRIVILEGE_KEY = "privilege";
+  //private static final String SESSION_PRIVILEGE_KEY = "privilege";
   public static final String LOGIN_PATH = "/login";
   public static final String LOGOUT_PATH = "/logout";
 
-  /* Restituisce lo username dell'utente che ha fatto log in in questa sessione
-   * o la stringa vuota se un utente siffatto non esiste
+  /* Restituisce lo username dell'utente che ha fatto login in questa sessione
+   * o la stringa vuota se un utente  non esiste
    */
   public static String getCurrentLogin(HttpSession session) {
     if (session.getAttribute(SESSION_USER_KEY) == null) return "";

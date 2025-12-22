@@ -9,4 +9,5 @@ public class typeData {
   public static final String TYPE_FLOAT = "double precision";
   public static final String TYPE_CHAR = "text";
   public static final String TYPE_BOOLEAN = "boolean";
+
 }

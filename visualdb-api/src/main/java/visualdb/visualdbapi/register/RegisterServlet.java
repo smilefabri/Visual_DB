@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.logging.Logger;
 import java.util.regex.*;
 
 @WebServlet(
@@ -16,6 +17,8 @@ import java.util.regex.*;
   urlPatterns = { RegisterService.REGISTER_PATH }
 )
 public class RegisterServlet extends HttpServlet {
+
+    private static final Logger logger = Logger.getLogger(RegisterServlet.class.getName());
 
   public void init() {}
 
@@ -43,7 +46,7 @@ public class RegisterServlet extends HttpServlet {
       Matcher matcher = pattern.matcher(email);
 
       if ((username == null || username.isEmpty())) {
-        System.out.println("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'utente esiste di già");
+        logger.severe("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'utente ("+email+") esiste di già");
         result =
           registerService.responseJsonRegister(
             "register",
@@ -53,7 +56,7 @@ public class RegisterServlet extends HttpServlet {
         out.println(result);
         return;
       } else if (email.isEmpty() || !matcher.matches()) {
-        System.out.println("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: email non valida");
+        logger.severe("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: email ("+email+") non valida");
         result =
           registerService.responseJsonRegister(
             "register",
@@ -63,7 +66,7 @@ public class RegisterServlet extends HttpServlet {
         out.println(result);
         return;
       } else if (password == null || password.isEmpty()) {
-        System.out.println("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: password non valida");
+        logger.severe("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: password non valida");
         result =
           registerService.responseJsonRegister(
             "register",
@@ -76,13 +79,13 @@ public class RegisterServlet extends HttpServlet {
 
       if (!registerService.existUsername(username)) {
         if (!registerService.existEmail(email)) {
-          System.out.println("[DEBUG LOG]: registrazione nuovo utente:"+username);
+          logger.info("[DEBUG LOG]: registrazione nuovo utente:"+username);
           registerService.RegisterUsername(username, email, password, 0);
           result = registerService.responseJsonRegister("register", true, "");
           out.println(result);
           return;
         } else {
-          System.out.println("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'email  esiste di già");
+          logger.severe("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'email ("+email+")  esiste di già");
           result =
             registerService.responseJsonRegister(
               "register",
@@ -93,7 +96,7 @@ public class RegisterServlet extends HttpServlet {
           return;
         }
       }
-      System.out.println("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'utente esiste di già");
+      logger.severe("[DEBUG REGISTER SERVLET]: tentativo di registrazione fallita, errore: l'utente ("+username+") esiste di già");
       result =
         registerService.responseJsonRegister(
           "register",

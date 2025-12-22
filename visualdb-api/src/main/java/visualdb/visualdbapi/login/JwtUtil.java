@@ -7,7 +7,7 @@ import java.util.Date;
 
 public class JwtUtil {
 
-  private static final String SECRET_KEY = "your-secret-key";
+  private static final String SECRET_KEY = System.getenv("SECRET_KEY_JWT");
   private static final long EXPIRATION_TIME = 86400000; // 24 ore in millisecondi
 
   public static String generateToken(String username) {

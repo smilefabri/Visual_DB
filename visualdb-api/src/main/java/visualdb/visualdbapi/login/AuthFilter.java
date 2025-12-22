@@ -23,8 +23,8 @@ public class AuthFilter extends HttpFilter {
             HttpServletResponse response,
             FilterChain chain
     ) throws IOException, ServletException {
-        String origin = request.getHeader("Origin");
 
+        String token = request.getHeader("authorization");
 
         response.setHeader("Access-Control-Allow-Origin", "*");
         response.setHeader(
@@ -45,29 +45,19 @@ public class AuthFilter extends HttpFilter {
                         request.getServletPath().equals(RegisterService.REGISTER_PATH)
         ) {
             chain.doFilter(request, response);
-
             return;
         }
 
-        String token = request.getHeader("authorization");
-
-        //TokenStorage.printTokenMap();
-
         if (token != null && token.startsWith("Bearer ")) {
             try {
-                // Rimuovi il prefisso "Bearer " dal token
-                //token = token.substring(7);
+
                 token = token.replace("Bearer $", "");
                 DecodedJWT decodedJWT = JwtUtil.verifyToken(token);
                 String username = decodedJWT.getClaim("username").asString();
-                //Verifica se il token è valido nella tua struttura dati
-                if (TokenStorage.isValidToken(username, token)) {
-                    //System.out.println("[DEBUG AUTH FILTER] -> utente autorizzato: " + username);
-                    // L'utente è autenticato, procedi con la richiesta
 
+                if (TokenStorage.isValidToken(username, token)) {
                     chain.doFilter(request, response);
                 } else {
-                    // Token non valido
                     logger.log(Level.WARNING, "token invalide");
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.getWriter().write("Token non valido");

@@ -8,7 +8,7 @@ import org.mindrot.jbcrypt.BCrypt;
 
 public class VisualDbManager {
 
-    private static final VisualDbManager manager = new VisualDbManager(); // Singleton thread-safe
+    private static VisualDbManager manager = new VisualDbManager(); // Singleton thread-safe
     private final PoolingPersistenceManager persistence;
     private static final Logger logger = Logger.getLogger(VisualDbManager.class.getName());
 
@@ -23,15 +23,9 @@ public class VisualDbManager {
         return manager;
     }
 
-    /**
-     * Validazione credenziali utente.
-     * @param username
-     * @param passwordInserita
-     * @return int: -1 = credenziali non valide, 0 = utente normale, 1 = admin
-     */
+
     public int validateCredentials(String username, String passwordInserita) {
         int result = -1;
-
         String query = "SELECT password, privilegi FROM \"VisualDB\".public.\"Utenti\" WHERE username = ?";
 
         try (Connection conn = persistence.getConnection();
@@ -56,10 +50,6 @@ public class VisualDbManager {
         return result;
     }
 
-    /**
-     * Inserisce un record di accesso.
-     * @param username
-     */
     public void insertAccesso(String username) {
         String query = "INSERT INTO \"VisualDB\".public.\"Accesso\" (data_accesso, username, ora_accesso) VALUES (?, ?, ?)";
 

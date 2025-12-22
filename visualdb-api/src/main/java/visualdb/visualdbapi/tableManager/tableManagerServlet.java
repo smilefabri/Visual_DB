@@ -1,7 +1,6 @@
 package visualdb.visualdbapi.tableManager;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import jakarta.servlet.annotation.WebServlet;
@@ -13,7 +12,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
 import visualdb.visualdbapi.dbManager.ServicedbManager;
-import visualdb.visualdbapi.login.LoginService;
+
 import visualdb.visualdbapi.login.TokenStorage;
 
 @WebServlet(
@@ -46,7 +45,7 @@ public class tableManagerServlet extends HttpServlet {
     JsonObject loginObject = JsonParser.parseReader(in).getAsJsonObject();
     String token = request.getHeader("authorization");
     String usernameSession = TokenStorage.getUsernameFromToken(token);
-    int privilege = TokenStorage.getPrivilegi(usernameSession);
+    //int privilege = TokenStorage.getPrivilegi(usernameSession);
     PrintWriter out = response.getWriter();
 
     if (request.getServletPath().equals(ServiceTableManager.SAVE_PATH)) {
@@ -89,8 +88,6 @@ public class tableManagerServlet extends HttpServlet {
     }
     if (request.getServletPath().equals(ServiceTableManager.SEARCH_PATH)) {
       errorMessage = "errore... non trovo la tabella";
-      //System.out.println("Table manager");
-      //System.out.println("login obj: " + loginObject);
       loginObject = loginObject.get("body").getAsJsonObject();
       String nameTable = loginObject.get("nameTable").getAsString();
       nameTable = nameTable.replace(' ','_');
@@ -102,7 +99,7 @@ public class tableManagerServlet extends HttpServlet {
       if (tableManager.ownThisTable(nameTable, usernameSession, idTable)) {
         ris = true;
         resultArray = tableManager.searchTable(nameTable, idDb);
-        //System.out.println("resultArray " + resultArray);
+
       } else {
         errorMessage = "DEBUG: non puoi cercare una tabella non tua";
       }
@@ -125,6 +122,7 @@ public class tableManagerServlet extends HttpServlet {
         out.println(resultArray);
       }
     }
+
     if (request.getServletPath().equals(ServiceTableManager.CREATE_PATH)) {
       System.out.println(loginObject);
       loginObject = loginObject.get("body").getAsJsonObject();
@@ -280,8 +278,6 @@ public class tableManagerServlet extends HttpServlet {
         idTable = Integer.parseInt(pars.get("idTable")[0]);
         nameTable = pars.get("nameTable")[0];
         nameTable = nameTable.replace(' ','_');
-      } else {
-        //i valori non sono presenti nel url
       }
 
       String token = request.getHeader("authorization");
